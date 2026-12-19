@@ -1,0 +1,17 @@
+1) Instale Node.js LTS (incluindo npm) e reinicie o terminal.
+2) Extraia o ZIP inteiro para uma pasta normal (nao execute de dentro do ZIP).
+3) Execute INSTALAR_DEPENDENCIAS.bat e aguarde terminar sem erros. Ele instala as dependencias separadamente nas pastas backend-doacoes e frontend-doacoes.
+4) Configure os arquivos .env conforme INTEGRACAO.md e os .env.example de cada pasta.
+5) Terminal 1 - backend:
+   cd backend-doacoes
+   npm run dev
+6) Terminal 2 - frontend:
+   cd frontend-doacoes
+   npm run dev
+
+IMPORTANTE:
+- Nao execute npm run dev na pasta raiz do projeto.
+- O erro "tsx nao e reconhecido" significa que o pacote tsx nao esta instalado no node_modules do backend. Ele ja esta declarado no package.json; nao precisa instalar globalmente.
+- Se npm ci falhar, copie a mensagem completa. Confira tambem: node -v e npm -v.
+- O backend precisa de um PostgreSQL acessivel e DATABASE_URL configurada antes de executar operacoes que consultem o banco.
+- O frontend usa NEXT_PUBLIC_API_URL no .env.local.
