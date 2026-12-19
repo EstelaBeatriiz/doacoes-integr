@@ -1,0 +1,45 @@
+services:
+  api-psi-doacoes:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api-psi-doacoes-web
+    restart: always
+    ports:
+      - "127.0.0.1:3004:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      JWT_SECRET: psi_casa_sao_domingos_savio_secret_2026
+      CORS_ORIGIN: "*"
+      DATABASE_URL: "postgresql://psi_user:psi_pass_2026@api-psi-doacoes-db:5432/psi_doacoes?schema=public"
+    depends_on:
+      api-psi-doacoes-db:
+        condition: service_healthy
+    networks:
+      - psi-network
+
+  api-psi-doacoes-db:
+    image: postgres:18-alpine
+    container_name: api-psi-doacoes-db
+    restart: always
+    environment:
+      POSTGRES_USER: psi_user
+      POSTGRES_PASSWORD: psi_pass_2026
+      POSTGRES_DB: psi_doacoes
+    volumes:
+      - psi_doacoes_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U psi_user -d psi_doacoes"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - psi-network
+
+volumes:
+  psi_doacoes_pgdata:
+
+networks:
+  psi-network:
+    driver: bridge
