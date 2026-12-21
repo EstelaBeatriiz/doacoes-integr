@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { MuralBrick } from '@/domain/entities/mural-brick';
 import { Navbar } from '@/presentation/components/layout/navbar';
 import { ItemDonationModal } from '@/presentation/components/modals/item-donation/item-donation-modal';
@@ -19,6 +20,8 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ initialBricks }: HomeScreenProps) {
+  const router = useRouter();
+
   const { activeSection, navigateTo } = useSectionNavigation();
   const { bricks, appendBrick } = useMural(initialBricks);
 
@@ -36,7 +39,7 @@ export function HomeScreen({ initialBricks }: HomeScreenProps) {
       <Navbar
         activeSection={activeSection}
         onNavigate={navigateTo}
-        onOpenAccess={() => alert('Tela de Acesso administrativo em breve!')}
+        onOpenAccess={() => router.push('/admin/login')}
       />
 
       <main>
@@ -46,10 +49,12 @@ export function HomeScreen({ initialBricks }: HomeScreenProps) {
           onVolunteerClick={() => navigateTo('participe')}
           onViewMuralClick={() => navigateTo('mural')}
         />
+
         <HowToDonateSection
           onSelectAmount={openMoneyModal}
           onOpenDeliveryModal={deliveryModal.open}
         />
+
         <MuralSection
           bricks={bricks}
           onReserveBrick={() => openMoneyModal(DEFAULT_DONATION_AMOUNT)}
@@ -64,7 +69,10 @@ export function HomeScreen({ initialBricks }: HomeScreenProps) {
           onBrickCreated={appendBrick}
         />
       )}
-      {deliveryModal.isOpen && <ItemDonationModal onClose={deliveryModal.close} />}
+
+      {deliveryModal.isOpen && (
+        <ItemDonationModal onClose={deliveryModal.close} />
+      )}
     </div>
   );
 }
