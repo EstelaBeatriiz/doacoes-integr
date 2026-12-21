@@ -2,7 +2,7 @@
 
 - **Aplicação publicada:** https://psi-doacoes-frontend.onrender.com
 - **Área do gestor:** https://psi-doacoes-frontend.onrender.com/admin/login
-- **Documentação da API (Swagger, OpenAPI 3.1):** `<URL da API>/api-docs`
+- **Documentação da API (Swagger, OpenAPI 3.1):** `https://psi-doacoes-api.onrender.com/api-docs`
 - Backend: [backend-doacoes](backend-doacoes/README.md) · Frontend: [frontend-doacoes](frontend-doacoes/README.md)
 
 ## Funcionalidades
