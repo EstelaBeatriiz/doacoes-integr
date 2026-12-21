@@ -552,5 +552,51 @@ export const swaggerDocument: OpenAPIV3.Document = {
         },
       },
     },
+
+        // ==================== AUTENTICAÇÃO ADMINISTRATIVA ====================
+    '/api/admin/login': {
+      post: {
+        tags: ['Administração'],
+        summary: 'Realizar login do administrador',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'senha'],
+                properties: {
+                  email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'admin@psidoacoes.com.br',
+                  },
+                  senha: {
+                    type: 'string',
+                    format: 'password',
+                    example: 'SuaSenhaSegura123',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Login realizado com sucesso. Retorna o token JWT.' },
+          '401': { description: 'E-mail ou senha inválidos' },
+        },
+      },
+    },
+    '/api/admin/me': {
+      get: {
+        tags: ['Administração'],
+        summary: 'Consultar administrador autenticado',
+        security: [{ BearerAuth: [] }],
+        responses: {
+          '200': { description: 'Dados do administrador autenticado' },
+          '401': { description: 'Token ausente ou inválido' },
+        },
+      },
+    },
   },
 };

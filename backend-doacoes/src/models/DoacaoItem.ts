@@ -1,3 +1,4 @@
+
 export interface DoacaoItem {
   id: number;
   doadorId: number;
@@ -5,6 +6,9 @@ export interface DoacaoItem {
   quantidade: number;
   precisaTransporte: boolean;
   endereco?: string;
+  responsavelEntrega?: string;
+  dataDisponibilidade?: string;
+  horarioDisponibilidade?: string;
   status: string;
   dataRecebimento?: Date;
   criadoEm: Date;
@@ -15,4 +19,5 @@ export type CriarDoacaoItemDTO = Omit<
   DoacaoItem,
   'id' | 'criadoEm' | 'atualizadoEm'
 >;
+
 export type AtualizarDoacaoItemDTO = Partial<CriarDoacaoItemDTO>;

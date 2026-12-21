@@ -3,6 +3,7 @@ import doadorRoutes from './doador.routes';
 import doacaoFinanceiraRoutes from './doacao-financeira';
 import doacaoItemRoutes from './doacao-itens.routes';
 import muralDoadorRoutes from './mural-doador.routes';
+import adminAuthRoutes from './admin-auth.routes';
 import { prisma } from '../config/database';
 
 const routes = Router();
@@ -15,6 +16,7 @@ routes.use('/doadores', doadorRoutes);
 routes.use('/doacoes-financeiras', doacaoFinanceiraRoutes);
 routes.use('/doacoes-itens', doacaoItemRoutes);
 routes.use('/mural', muralDoadorRoutes);
+routes.use('/admin', adminAuthRoutes);
 routes.post('/voluntarios', async (req, res, next) => {
   try {
     const nome = String(req.body.nome ?? '').trim();

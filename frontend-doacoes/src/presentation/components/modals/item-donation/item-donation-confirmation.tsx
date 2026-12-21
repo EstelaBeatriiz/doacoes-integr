@@ -1,14 +1,16 @@
+
 import type { ItemDonationFlow } from '@/presentation/hooks/use-item-donation-flow';
 
 type ItemDonationConfirmationProps = Pick<
   ItemDonationFlow,
-  'category' | 'deliveryMethod' | 'volume' | 'receiptDonorName'
+  'category' | 'deliveryMethod' | 'volume' | 'quantity' | 'receiptDonorName'
 > & { onClose: () => void };
 
 export function ItemDonationConfirmation({
   category,
   deliveryMethod,
   volume,
+  quantity,
   receiptDonorName,
   onClose,
 }: ItemDonationConfirmationProps) {
@@ -36,6 +38,10 @@ export function ItemDonationConfirmation({
             <div className="receipt-row">
               <span>Volume:</span>
               <strong>{volume}</strong>
+            </div>
+            <div className="receipt-row">
+              <span>Quantidade:</span>
+              <strong>{quantity}</strong>
             </div>
             <div className="receipt-row">
               <span>Modalidade:</span>

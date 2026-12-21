@@ -1,3 +1,4 @@
+
 import type { FormEvent } from 'react';
 import {
   DELIVERY_METHODS,
@@ -11,12 +12,16 @@ type ItemDonationFormProps = Pick<
   | 'category'
   | 'deliveryMethod'
   | 'volume'
+  | 'quantity'
+  | 'needsTransport'
   | 'fields'
   | 'isSubmitting'
   | 'error'
   | 'selectCategory'
   | 'selectVolume'
   | 'selectDeliveryMethod'
+  | 'setQuantity'
+  | 'setNeedsTransport'
   | 'updateField'
   | 'confirm'
 >;
@@ -25,12 +30,16 @@ export function ItemDonationForm({
   category,
   deliveryMethod,
   volume,
+  quantity,
+  needsTransport,
   fields,
   isSubmitting,
   error,
   selectCategory,
   selectVolume,
   selectDeliveryMethod,
+  setQuantity,
+  setNeedsTransport,
   updateField,
   confirm,
 }: ItemDonationFormProps) {
@@ -80,6 +89,7 @@ export function ItemDonationForm({
         </div>
 
         <div className="delivery-white-card">
+          <label htmlFor="item-volume">Volume aproximado</label>
           <div className="volume-row">
             {ITEM_VOLUMES.map((option) => (
               <button
@@ -93,12 +103,27 @@ export function ItemDonationForm({
             ))}
           </div>
 
+          <label htmlFor="item-details">Descreva os itens que deseja doar *</label>
           <input
+            id="item-details"
             type="text"
             className="delivery-input"
-            placeholder="Opcional: Descreve brevemente os itens (ex: 3 casacos infantis e 5kg de arroz)"
+            placeholder="Ex.: 3 casacos infantis e 5 kg de arroz"
             value={fields.details}
             onChange={(e) => updateField('details', e.target.value)}
+            required
+          />
+
+          <label htmlFor="item-quantity">Quantidade de itens *</label>
+          <input
+            id="item-quantity"
+            type="number"
+            className="delivery-input"
+            min={1}
+            step={1}
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            required
           />
 
           <div className="delivery-method-row">
@@ -122,46 +147,103 @@ export function ItemDonationForm({
 
           {deliveryMethod.collectsContactData && (
             <div className="postal-extra-fields">
+              <label htmlFor="item-address">Endereço *</label>
               <input
+                id="item-address"
                 type="text"
                 className="delivery-input"
-                placeholder="Ex: Rua Maciel Pinheiro, 420 - Centro"
+                placeholder="Rua, número, bairro e cidade"
                 value={fields.address}
                 onChange={(e) => updateField('address', e.target.value)}
                 required
               />
-              <div className="form-row-2">
-                <input
-                  type="text"
-                  className="delivery-input"
-                  placeholder="Seu nome"
-                  value={fields.donorName}
-                  onChange={(e) => updateField('donorName', e.target.value)}
-                  required
-                />
-                <input
-                  type="tel"
-                  className="delivery-input"
-                  placeholder="(83) 99999-9999"
-                  value={fields.phone}
-                  onChange={(e) => updateField('phone', e.target.value)}
-                  required
-                />
-              </div>
             </div>
           )}
 
-          {error && <p role="alert" className="form-error">{error}</p>}
-        <div className="delivery-footer-row">
+          <h3>Dados para combinar a entrega</h3>
+
+          <label htmlFor="item-donor-name">Nome do doador</label>
+          <input
+            id="item-donor-name"
+            type="text"
+            className="delivery-input"
+            placeholder="Seu nome"
+            value={fields.donorName}
+            onChange={(e) => updateField('donorName', e.target.value)}
+          />
+
+          <label htmlFor="item-delivery-person">Quem ficará responsável pela entrega? *</label>
+          <input
+            id="item-delivery-person"
+            type="text"
+            className="delivery-input"
+            placeholder="Nome da pessoa responsável"
+            value={fields.deliveryPerson}
+            onChange={(e) => updateField('deliveryPerson', e.target.value)}
+            required
+          />
+
+          <label htmlFor="item-phone">Telefone para contato *</label>
+          <input
+            id="item-phone"
+            type="tel"
+            className="delivery-input"
+            placeholder="(83) 99999-9999"
+            value={fields.phone}
+            onChange={(e) => updateField('phone', e.target.value)}
+            required
+          />
+
+          <div className="form-row-2">
+            <div>
+              <label htmlFor="item-date">Data disponível *</label>
+              <input
+                id="item-date"
+                type="date"
+                className="delivery-input"
+                value={fields.availableDate}
+                onChange={(e) => updateField('availableDate', e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="item-time">Horário disponível *</label>
+              <input
+                id="item-time"
+                type="time"
+                className="delivery-input"
+                value={fields.availableTime}
+                onChange={(e) => updateField('availableTime', e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <label className="transport-option">
+            <input
+              type="checkbox"
+              checked={needsTransport}
+              onChange={(e) => setNeedsTransport(e.target.checked)}
+            />
+            Preciso de transporte/coleta para levar a doação.
+          </label>
+
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+
+          <div className="delivery-footer-row">
             <span className="privacy-note">
-              Seus dados são usados para organizar o recebimento.
+              Seus dados serão usados para organizar o recebimento da doação.
             </span>
             <button
               type="submit"
               className="btn-primary-green"
               disabled={isSubmitting}
             >
-              Confirmar doação →
+              {isSubmitting ? 'Enviando...' : 'Confirmar doação →'}
             </button>
           </div>
         </div>

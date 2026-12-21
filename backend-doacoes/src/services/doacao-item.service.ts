@@ -1,3 +1,4 @@
+
 import {
   DoacaoItem,
   CriarDoacaoItemDTO,
@@ -14,12 +15,29 @@ export class DoacaoItemService {
 
   async criar(dados: CriarDoacaoItemDTO): Promise<DoacaoItem> {
     const doador = await this.doadorRepository.buscarPorId(dados.doadorId);
+
     if (!doador) {
       throw new Error('Doador não encontrado.');
     }
 
-    if (dados.quantidade <= 0) {
-      throw new Error('A quantidade de itens deve ser maior que zero.');
+    if (!dados.descricao?.trim()) {
+      throw new Error('A descrição dos itens é obrigatória.');
+    }
+
+    if (!Number.isInteger(dados.quantidade) || dados.quantidade < 1) {
+      throw new Error('A quantidade deve ser um número inteiro maior que zero.');
+    }
+
+    if (!dados.responsavelEntrega?.trim()) {
+      throw new Error('O responsável pela entrega é obrigatório.');
+    }
+
+    if (!dados.dataDisponibilidade) {
+      throw new Error('A data disponível é obrigatória.');
+    }
+
+    if (!dados.horarioDisponibilidade) {
+      throw new Error('O horário disponível é obrigatório.');
     }
 
     return this.doacaoItemRepository.criar(dados);
