@@ -2,9 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/infrastructure/admin-fetch';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+const RECURSOS = ['doacoes-financeiras', 'doacoes-itens', 'doadores', 'voluntarios'];
 
 const menu = [
   { nome: 'Visão geral', icone: '▦', rota: '/admin' },
+  { nome: 'Acompanhamento', icone: '◷', rota: '/admin/acompanhamento' },
   { nome: 'Doações financeiras', icone: '＄', rota: '/admin/doacoes-financeiras' },
   { nome: 'Doações de itens', icone: '▣', rota: '/admin/doacoes-itens' },
   { nome: 'Doadores', icone: '♧', rota: '/admin/doadores' },
@@ -15,6 +20,21 @@ export default function AdminPage() {
   const router = useRouter();
   const [nome, setNome] = useState('');
   const [menuAberto, setMenuAberto] = useState(false);
+  const [totais, setTotais] = useState<(number | string)[]>(['…', '…', '…', '…']);
+
+  useEffect(() => {
+    if (!localStorage.getItem('admin_token')) return;
+    Promise.all(
+      RECURSOS.map(async (recurso) => {
+        try {
+          const resposta = await adminFetch(`${API_URL}/${recurso}`);
+          return resposta.ok ? ((await resposta.json()) as unknown[]).length : '—';
+        } catch {
+          return '—';
+        }
+      })
+    ).then(setTotais);
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('admin_token');
@@ -127,7 +147,7 @@ export default function AdminPage() {
                 <span>Doações financeiras</span>
                 <div className="stat-icon green">＄</div>
               </div>
-              <strong className="stat-number">—</strong>
+              <strong className="stat-number">{totais[0]}</strong>
               <span className="stat-caption">Total cadastrado</span>
             </article>
 
@@ -136,7 +156,7 @@ export default function AdminPage() {
                 <span>Doações de itens</span>
                 <div className="stat-icon blue">▣</div>
               </div>
-              <strong className="stat-number">—</strong>
+              <strong className="stat-number">{totais[1]}</strong>
               <span className="stat-caption">Total cadastrado</span>
             </article>
 
@@ -145,7 +165,7 @@ export default function AdminPage() {
                 <span>Doadores</span>
                 <div className="stat-icon navy">♧</div>
               </div>
-              <strong className="stat-number">—</strong>
+              <strong className="stat-number">{totais[2]}</strong>
               <span className="stat-caption">Pessoas cadastradas</span>
             </article>
 
@@ -154,7 +174,7 @@ export default function AdminPage() {
                 <span>Voluntários</span>
                 <div className="stat-icon yellow">♙</div>
               </div>
-              <strong className="stat-number">—</strong>
+              <strong className="stat-number">{totais[3]}</strong>
               <span className="stat-caption">Pessoas cadastradas</span>
             </article>
           </section>
@@ -166,16 +186,15 @@ export default function AdminPage() {
                   <h2>Atividades recentes</h2>
                   <p>Acompanhe as movimentações da plataforma.</p>
                 </div>
-                <span className="integration">Em integração</span>
               </div>
 
               <div className="empty-state">
-                <div className="empty-icon">▤</div>
-                <strong>Nenhuma atividade exibida</strong>
-                <p>
-                  As últimas doações e atualizações aparecerão
-                  aqui quando conectarmos os dados da API.
-                </p>
+                <div className="empty-icon">◷</div>
+                <strong>Doações aguardando retorno</strong>
+                <p>Veja contatos, horários de entrega e Pix a conferir.</p>
+                <button className="logout" onClick={() => router.push('/admin/acompanhamento')}>
+                  Abrir acompanhamento →
+                </button>
               </div>
             </article>
 
@@ -183,7 +202,7 @@ export default function AdminPage() {
               <h2>Acesso rápido</h2>
               <p>Áreas de gerenciamento do sistema.</p>
 
-              <div className="shortcut">
+              <div className="shortcut" role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => router.push('/admin/doacoes-financeiras')}>
                 <div className="shortcut-icon green">＄</div>
                 <div>
                   <strong>Doações financeiras</strong>
@@ -192,7 +211,7 @@ export default function AdminPage() {
                 <span className="arrow">→</span>
               </div>
 
-              <div className="shortcut">
+              <div className="shortcut" role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => router.push('/admin/doacoes-itens')}>
                 <div className="shortcut-icon blue">▣</div>
                 <div>
                   <strong>Doações de itens</strong>
@@ -201,7 +220,7 @@ export default function AdminPage() {
                 <span className="arrow">→</span>
               </div>
 
-              <div className="shortcut">
+              <div className="shortcut" role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => router.push('/admin/doadores')}>
                 <div className="shortcut-icon navy">♧</div>
                 <div>
                   <strong>Doadores</strong>
@@ -304,7 +323,7 @@ export default function AdminPage() {
           text-align: left;
           font-family: inherit;
           font-size: 12px;
-          cursor: default;
+          cursor: pointer;
         }
 
         .menu-item.ativo {

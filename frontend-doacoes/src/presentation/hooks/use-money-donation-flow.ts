@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import type { MuralBrick } from '@/domain/entities/mural-brick';
-import type { PaymentMethod } from '@/domain/entities/money-donation';
+import type { PaymentMethod, PixCharge } from '@/domain/entities/money-donation';
 import { resolveDonationAmount } from '@/domain/services/donation-amount';
 import { DEFAULT_DONATION_AMOUNT } from '@/presentation/config/money-donation';
 import { useDependencies } from '@/presentation/providers/dependencies-provider';
@@ -15,12 +14,10 @@ export interface MoneyDonorFields {
 
 interface UseMoneyDonationFlowParams {
   initialAmount: number;
-  onBrickCreated: (brick: MuralBrick) => void;
 }
 
 export function useMoneyDonationFlow({
   initialAmount,
-  onBrickCreated,
 }: UseMoneyDonationFlowParams) {
   const { registerMoneyDonation } = useDependencies();
 
@@ -31,7 +28,9 @@ export function useMoneyDonationFlow({
   const [customAmount, setCustomAmount] = useState('');
   const [donor, setDonor] = useState<MoneyDonorFields>({ name: '', email: '', message: '' });
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Pix');
-  const [showOnMural, setShowOnMural] = useState(true);
+  const [showOnMural, setShowOnMural] = useState(false);
+  const [recurring, setRecurring] = useState(false);
+  const [pix, setPix] = useState<PixCharge | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -46,23 +45,32 @@ export function useMoneyDonationFlow({
     setDonor((current) => ({ ...current, [field]: value }));
   };
 
-  const confirmForm = () => setStep('payment');
+  const confirmForm = () => {
+    if (!donor.message.trim()) {
+      setError('A descrição é obrigatória.');
+      return;
+    }
+    setError('');
+    setStep('payment');
+  };
+  const finish = () => setStep('success');
 
   const confirmPayment = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setError('');
     try {
-      const { brick } = await registerMoneyDonation.execute({
+      const result = await registerMoneyDonation.execute({
         amount: finalAmount,
         donorName: donor.name,
         donorEmail: donor.email,
         message: donor.message,
         paymentMethod,
         showOnMural,
+        recurring,
       });
-      if (brick) onBrickCreated(brick);
-      setStep('success');
+      setPix(result.pix);
+      if (!result.pix) setError('Doação registrada, mas a chave Pix ainda não foi configurada.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível registrar a doação.');
     } finally {
@@ -78,11 +86,15 @@ export function useMoneyDonationFlow({
     donor,
     paymentMethod,
     showOnMural,
+    recurring,
+    pix,
     isSubmitting,
     error,
     setCustomAmount,
     setPaymentMethod,
     setShowOnMural,
+    setRecurring,
+    finish,
     selectPresetAmount,
     updateDonor,
     confirmForm,

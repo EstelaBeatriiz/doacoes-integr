@@ -13,9 +13,11 @@ abstract class InMemorySaveRepository<T> {
   }
 }
 
-export class InMemoryMoneyDonationRepository
-  extends InMemorySaveRepository<MoneyDonation>
-  implements MoneyDonationRepository {}
+export class InMemoryMoneyDonationRepository implements MoneyDonationRepository {
+  async save(_donation: MoneyDonation) {
+    return null;
+  }
+}
 
 export class InMemoryItemDonationRepository
   extends InMemorySaveRepository<ItemDonation>

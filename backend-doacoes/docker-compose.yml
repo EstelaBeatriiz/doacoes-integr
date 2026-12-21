@@ -10,7 +10,10 @@ services:
     environment:
       PORT: 3000
       NODE_ENV: production
-      JWT_SECRET: psi_casa_sao_domingos_savio_secret_2026
+      JWT_SECRET: ${JWT_SECRET:-somente-para-desenvolvimento-local}
+      PIX_CHAVE: ${PIX_CHAVE:-}
+      PIX_NOME: ${PIX_NOME:-Casa Sao Domingos Savio}
+      PIX_CIDADE: ${PIX_CIDADE:-Joao Pessoa}
       CORS_ORIGIN: "*"
       DATABASE_URL: "postgresql://psi_user:psi_pass_2026@api-psi-doacoes-db:5432/psi_doacoes?schema=public"
     depends_on:

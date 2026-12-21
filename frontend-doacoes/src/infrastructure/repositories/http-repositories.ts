@@ -13,75 +13,40 @@ const colors = ['navy', 'green', 'teal'] as const;
 
 export class HttpMuralRepository implements MuralRepository {
   async findAll(): Promise<MuralBrick[]> {
-    const [entries, donors, financial] = await Promise.all([
-      doacoesApi.listarMural(true),
-      doacoesApi.listarDoadores(),
-      doacoesApi.listarDoacoesFinanceiras(),
-    ]) as [
-      Array<{ id: number; doadorId: number; doacaoFinanceiraId?: number; visivel: boolean }>,
-      Array<{ id: number; nome: string }>,
-      Array<{ id: number; valor: number | string; descricao?: string }>
-    ];
-
-    return entries.map((entry, index) => {
-      const donor = donors.find((item) => item.id === entry.doadorId);
-      const donation = financial.find((item) => item.id === entry.doacaoFinanceiraId);
-
-      return {
-        id: String(entry.id),
-        name: donor?.nome ?? 'Anônimo',
-        message: donation?.descricao ?? 'Obrigado por fazer parte dessa história!',
-        amount: donation ? Number(donation.valor) : undefined,
-        color: colors[index % colors.length],
-      };
-    });
+    const entries = await doacoesApi.listarMural();
+    return entries.map((entry, index) => ({
+      id: String(entry.id),
+      name: entry.nome,
+      message: entry.mensagem,
+      amount: entry.valor,
+      color: colors[index % colors.length],
+    }));
   }
 
   async add(_brick: MuralBrick): Promise<void> {
-    /* O registro do mural é criado junto à doação pela API. */
+    /* O registro do mural é criado pela API junto com a doação. */
   }
 }
 
 export class HttpMoneyDonationRepository implements MoneyDonationRepository {
-  async save(donation: MoneyDonation): Promise<void> {
-    const existing = donation.donorEmail
-      ? (await doacoesApi.listarDoadores()).find(
-          (item) => item.email?.toLowerCase() === donation.donorEmail.toLowerCase()
-        )
-      : undefined;
-
-    const donor = existing ?? await doacoesApi.criarDoador({
+  async save(donation: MoneyDonation) {
+    const { pix } = await doacoesApi.criarDoacaoFinanceira({
       nome: donation.donorName,
-      ...(donation.donorEmail ? { email: donation.donorEmail } : {}),
-    });
-
-    const saved = await doacoesApi.criarDoacaoFinanceira({
-      doadorId: donor.id,
+      email: donation.donorEmail || undefined,
       valor: donation.amount,
-      formaPagamento: donation.paymentMethod,
-      status: 'PENDENTE',
       descricao: donation.message,
+      recorrente: donation.recurring,
+      mostrarNoMural: donation.showOnMural,
     });
-
-    if (donation.showOnMural) {
-      await doacoesApi.publicarNoMural({
-        doadorId: donor.id,
-        doacaoFinanceiraId: saved.id,
-        visivel: true,
-      });
-    }
+    return pix;
   }
 }
 
 export class HttpItemDonationRepository implements ItemDonationRepository {
   async save(donation: ItemDonation): Promise<void> {
-    const donor = await doacoesApi.criarDoador({
-      nome: donation.donorName.trim() || 'Anônimo',
-      telefone: donation.phone,
-    });
-
     await doacoesApi.criarDoacaoItem({
-      doadorId: donor.id,
+      nome: donation.donorName,
+      telefone: donation.phone,
       descricao: [
         `Categoria: ${donation.category}`,
         `Itens: ${donation.details}`,
@@ -94,7 +59,6 @@ export class HttpItemDonationRepository implements ItemDonationRepository {
       responsavelEntrega: donation.deliveryPerson,
       dataDisponibilidade: donation.availableDate,
       horarioDisponibilidade: donation.availableTime,
-      status: 'PENDENTE',
     });
   }
 }

@@ -23,7 +23,7 @@ export function HomeScreen({ initialBricks }: HomeScreenProps) {
   const router = useRouter();
 
   const { activeSection, navigateTo } = useSectionNavigation();
-  const { bricks, appendBrick } = useMural(initialBricks);
+  const { bricks } = useMural(initialBricks);
 
   const moneyModal = useModal();
   const deliveryModal = useModal();
@@ -66,7 +66,6 @@ export function HomeScreen({ initialBricks }: HomeScreenProps) {
         <MoneyDonationModal
           initialAmount={moneyModalAmount}
           onClose={moneyModal.close}
-          onBrickCreated={appendBrick}
         />
       )}
 

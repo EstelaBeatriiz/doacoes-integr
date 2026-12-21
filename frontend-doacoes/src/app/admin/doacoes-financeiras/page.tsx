@@ -3,12 +3,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/infrastructure/admin-fetch';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const menu = [
   { nome: 'Visão geral', icone: '▦', rota: '/admin' },
+  { nome: 'Acompanhamento', icone: '◷', rota: '/admin/acompanhamento' },
   { nome: 'Doações financeiras', icone: '＄', rota: '/admin/doacoes-financeiras' },
   { nome: 'Doações de itens', icone: '▣', rota: '/admin/doacoes-itens' },
   { nome: 'Doadores', icone: '♧', rota: '/admin/doadores' },
@@ -75,8 +77,8 @@ export default function DoacoesFinanceirasPage() {
 
     try {
       const [resDoacoes, resDoadores] = await Promise.all([
-        fetch(`${API_URL}/doacoes-financeiras`),
-        fetch(`${API_URL}/doadores`),
+        adminFetch(`${API_URL}/doacoes-financeiras`),
+        adminFetch(`${API_URL}/doadores`),
       ]);
 
       if (!resDoacoes.ok || !resDoadores.ok) {
@@ -110,7 +112,7 @@ export default function DoacoesFinanceirasPage() {
     setErro('');
 
     try {
-      const resposta = await fetch(`${API_URL}/doacoes-financeiras/${id}`, {
+      const resposta = await adminFetch(`${API_URL}/doacoes-financeiras/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -144,7 +146,7 @@ export default function DoacoesFinanceirasPage() {
     setErro('');
 
     try {
-      const resposta = await fetch(`${API_URL}/doacoes-financeiras/${id}`, {
+      const resposta = await adminFetch(`${API_URL}/doacoes-financeiras/${id}`, {
         method: 'DELETE',
       });
 

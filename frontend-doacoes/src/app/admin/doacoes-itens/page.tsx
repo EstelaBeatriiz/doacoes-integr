@@ -3,11 +3,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/infrastructure/admin-fetch';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const menu = [
   { nome: 'Visão geral', icone: '▦', rota: '/admin' },
+  { nome: 'Acompanhamento', icone: '◷', rota: '/admin/acompanhamento' },
   { nome: 'Doações financeiras', icone: '＄', rota: '/admin/doacoes-financeiras' },
   { nome: 'Doações de itens', icone: '▣', rota: '/admin/doacoes-itens' },
   { nome: 'Doadores', icone: '♧', rota: '/admin/doadores' },
@@ -81,8 +83,8 @@ export default function DoacoesItensPage() {
 
     try {
       const [resItens, resDoadores] = await Promise.all([
-        fetch(`${API_URL}/doacoes-itens`),
-        fetch(`${API_URL}/doadores`),
+        adminFetch(`${API_URL}/doacoes-itens`),
+        adminFetch(`${API_URL}/doadores`),
       ]);
 
       if (!resItens.ok || !resDoadores.ok) {
@@ -126,7 +128,7 @@ export default function DoacoesItensPage() {
     setSalvando(true);
 
     try {
-      const resposta = await fetch(
+      const resposta = await adminFetch(
         `${API_URL}/doacoes-itens${editando ? `/${editando}` : ''}`,
         {
           method: editando ? 'PUT' : 'POST',
@@ -174,7 +176,7 @@ export default function DoacoesItensPage() {
     if (!window.confirm('Tem certeza que deseja excluir esta doação?')) return;
 
     try {
-      const resposta = await fetch(`${API_URL}/doacoes-itens/${id}`, {
+      const resposta = await adminFetch(`${API_URL}/doacoes-itens/${id}`, {
         method: 'DELETE',
       });
 
@@ -189,7 +191,7 @@ export default function DoacoesItensPage() {
 
   async function atualizarStatus(id: number, status: string) {
     try {
-      const resposta = await fetch(`${API_URL}/doacoes-itens/${id}`, {
+      const resposta = await adminFetch(`${API_URL}/doacoes-itens/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),

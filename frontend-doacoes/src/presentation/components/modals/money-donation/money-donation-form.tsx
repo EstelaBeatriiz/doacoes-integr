@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { isMuralEligible, MURAL_MIN_AMOUNT } from '@/domain/services/mural-rule';
 import { PAYMENT_METHODS, PRESET_AMOUNTS } from '@/presentation/config/money-donation';
 import type { MoneyDonationFlow } from '@/presentation/hooks/use-money-donation-flow';
 
@@ -9,6 +10,10 @@ type MoneyDonationFormProps = Pick<
   | 'donor'
   | 'paymentMethod'
   | 'showOnMural'
+  | 'recurring'
+  | 'finalAmount'
+  | 'error'
+  | 'setRecurring'
   | 'setCustomAmount'
   | 'setPaymentMethod'
   | 'setShowOnMural'
@@ -23,6 +28,10 @@ export function MoneyDonationForm({
   donor,
   paymentMethod,
   showOnMural,
+  recurring,
+  finalAmount,
+  error,
+  setRecurring,
   setCustomAmount,
   setPaymentMethod,
   setShowOnMural,
@@ -109,25 +118,36 @@ export function MoneyDonationForm({
         </div>
       </div>
 
-      <label className="checkbox-row">
+      <div className="form-group" style={{ border: '2px solid #729b28', borderRadius: 10, padding: 12 }}>
+        <label htmlFor="donation-message">DESCRIÇÃO / MENSAGEM DE APOIO * (obrigatório)</label>
         <input
-          type="checkbox"
-          checked={showOnMural}
-          onChange={(e) => setShowOnMural(e.target.checked)}
+          id="donation-message"
+          type="text"
+          required
+          maxLength={200}
+          placeholder="Escreva sua mensagem de apoio"
+          value={donor.message}
+          onChange={(e) => updateDonor('message', e.target.value)}
         />
-        <span>Quero que minha doação e mensagem apareçam no mural.</span>
+      </div>
+
+      <label className="checkbox-row">
+        <input type="checkbox" checked={recurring} onChange={(e) => setRecurring(e.target.checked)} />
+        <span>Quero doar todo mês (doação recorrente).</span>
       </label>
 
-      {showOnMural && (
-        <div className="form-group" style={{ marginTop: '10px' }}>
-          <input
-            type="text"
-            placeholder="Escreva uma mensagem curta para o mural (opcional)"
-            value={donor.message}
-            onChange={(e) => updateDonor('message', e.target.value)}
-          />
-        </div>
+      {isMuralEligible(finalAmount, recurring) ? (
+        <label className="checkbox-row">
+          <input type="checkbox" checked={showOnMural} onChange={(e) => setShowOnMural(e.target.checked)} />
+          <span>Quero aparecer no mural (após a confirmação do pagamento).</span>
+        </label>
+      ) : (
+        <p className="modal-subtitle">
+          O mural é reservado a doações recorrentes a partir de R$ {MURAL_MIN_AMOUNT}.
+        </p>
       )}
+
+      {error && <p role="alert" className="form-error">{error}</p>}
 
       <button type="submit" className="btn-modal-full-green">
         Confirmar

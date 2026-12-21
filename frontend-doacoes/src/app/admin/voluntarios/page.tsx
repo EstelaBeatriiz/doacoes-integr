@@ -8,6 +8,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const menu = [
   { nome: 'Visão geral', icone: '▦', rota: '/admin' },
+  { nome: 'Acompanhamento', icone: '◷', rota: '/admin/acompanhamento' },
   { nome: 'Doações financeiras', icone: '＄', rota: '/admin/doacoes-financeiras' },
   { nome: 'Doações de itens', icone: '▣', rota: '/admin/doacoes-itens' },
   { nome: 'Doadores', icone: '♧', rota: '/admin/doadores' },

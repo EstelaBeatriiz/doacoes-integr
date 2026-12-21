@@ -3,11 +3,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { adminFetch } from '@/infrastructure/admin-fetch';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const menu = [
   { nome: 'Visão geral', icone: '▦', rota: '/admin' },
+  { nome: 'Acompanhamento', icone: '◷', rota: '/admin/acompanhamento' },
   { nome: 'Doações financeiras', icone: '＄', rota: '/admin/doacoes-financeiras' },
   { nome: 'Doações de itens', icone: '▣', rota: '/admin/doacoes-itens' },
   { nome: 'Doadores', icone: '♧', rota: '/admin/doadores' },
@@ -62,7 +64,7 @@ export default function DoadoresPage() {
     setErro('');
 
     try {
-      const resposta = await fetch(`${API_URL}/doadores`);
+      const resposta = await adminFetch(`${API_URL}/doadores`);
       if (!resposta.ok) throw new Error('Não foi possível carregar os doadores.');
       const dados = await resposta.json();
       setDoadores(Array.isArray(dados) ? dados : []);
@@ -88,7 +90,7 @@ export default function DoadoresPage() {
     setMensagem('');
 
     try {
-      const resposta = await fetch(`${API_URL}/doadores${editando ? `/${editando}` : ''}`, {
+      const resposta = await adminFetch(`${API_URL}/doadores${editando ? `/${editando}` : ''}`, {
         method: editando ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -123,7 +125,7 @@ export default function DoadoresPage() {
     if (!window.confirm('Tem certeza que deseja excluir este doador?')) return;
 
     try {
-      const resposta = await fetch(`${API_URL}/doadores/${id}`, { method: 'DELETE' });
+      const resposta = await adminFetch(`${API_URL}/doadores/${id}`, { method: 'DELETE' });
       if (!resposta.ok) throw new Error('Não foi possível excluir o doador.');
       setMensagem('Doador excluído com sucesso.');
       await carregarDados();

@@ -6,6 +6,8 @@ import { INITIAL_BRICKS } from '@/infrastructure/seed/initial-bricks';
 import { DependenciesProvider } from '@/presentation/providers/dependencies-provider';
 import { HomeScreen } from './home-screen';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }) }));
+
 function renderHome() {
   return render(
     <DependenciesProvider initialBricks={INITIAL_BRICKS}>
@@ -38,41 +40,16 @@ describe('HomeScreen', () => {
     expect(muralBricks()).toHaveLength(INITIAL_BRICKS.length);
   });
 
-  it('fluxo de doação em dinheiro adiciona um tijolo ao mural', async () => {
+  it('só oferece o mural para doação recorrente a partir de R$ 100', async () => {
     const user = userEvent.setup();
     renderHome();
 
-    await user.click(screen.getAllByText('Doar este valor →')[1]); // R$ 80
+    await user.click(screen.getAllByText('Doar este valor →')[2]); // R$ 150
     const dialog = screen.getByRole('dialog');
-    expect(dialog.querySelector('.amount-pill.active')).toBeNull(); // 80 não é um valor pré-definido (igual ao original)
+    expect(within(dialog).queryByText(/aparecer no mural/)).toBeNull();
 
-    await user.type(within(dialog).getByPlaceholderText('Seu nome'), 'Lucas');
-    await user.type(within(dialog).getByPlaceholderText(/mensagem curta/), 'Vai dar certo');
-    await user.click(within(dialog).getByText('Confirmar'));
-    expect(dialog.querySelector('.payment-value')?.textContent).toBe('R$ 80');
-
-    await user.click(within(dialog).getByText('Registrar solicitação'));
-    expect(await within(dialog).findByText('Solicitação enviada!')).toBeTruthy();
-
-    await user.click(within(dialog).getByText('Voltar ao início'));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(muralBricks()).toHaveLength(INITIAL_BRICKS.length + 1);
-    expect(screen.getAllByText('LUCAS').length).toBeGreaterThan(0);
-  });
-
-  it('não cria tijolo quando o doador desmarca a opção do mural', async () => {
-    const user = userEvent.setup();
-    renderHome();
-
-    await user.click(screen.getByText('Reserve seu tijolo'));
-    const dialog = screen.getByRole('dialog');
-    await user.click(within(dialog).getByRole('checkbox'));
-    await user.click(within(dialog).getByText('Confirmar'));
-    await user.click(within(dialog).getByText('Registrar solicitação'));
-    await within(dialog).findByText('Solicitação enviada!');
-    await user.click(within(dialog).getByText('Voltar ao início'));
-
-    expect(muralBricks()).toHaveLength(INITIAL_BRICKS.length);
+    await user.click(within(dialog).getByText(/doar todo mês/));
+    expect(within(dialog).getByText(/aparecer no mural/)).toBeTruthy();
   });
 
   it('doação de itens mostra o comprovante com a modalidade escolhida', async () => {
@@ -83,7 +60,11 @@ describe('HomeScreen', () => {
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByText('Alimentos'));
     await user.click(within(dialog).getByText('Entregar na escola'));
-    expect(within(dialog).queryByPlaceholderText('Seu nome')).toBeNull();
+        await user.type(within(dialog).getByLabelText(/Descreva os itens/), 'Arroz');
+    await user.type(within(dialog).getByLabelText(/responsável pela entrega/), 'Carla');
+    await user.type(within(dialog).getByLabelText(/Telefone/), '83999999999');
+    await user.type(within(dialog).getByLabelText(/Data disponível/), '2026-12-22');
+    await user.type(within(dialog).getByLabelText(/Horário disponível/), '10:00');
     await user.click(within(dialog).getByText('Confirmar doação →'));
 
     expect(await within(dialog).findByText('Obrigado pelo seu gesto!')).toBeTruthy();

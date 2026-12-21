@@ -1,69 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import type { MoneyDonation } from '@/domain/entities/money-donation';
-import { RotatingBrickColorPicker } from '@/domain/services/brick-color-picker';
-import { InMemoryMuralRepository } from '@/infrastructure/repositories/in-memory-mural-repository';
-import { InMemoryMoneyDonationRepository } from '@/infrastructure/repositories/in-memory-save-repository';
-import { INITIAL_BRICKS } from '@/infrastructure/seed/initial-bricks';
-import {
-  DEFAULT_DONATION_MESSAGE,
-  DEFAULT_DONOR_NAME,
-  RegisterMoneyDonation,
-} from './register-money-donation';
+import { isMuralEligible } from '@/domain/services/mural-rule';
+import { RegisterMoneyDonation } from './register-money-donation';
 
-const baseDonation: MoneyDonation = {
-  amount: 50,
-  donorName: '  Ana  ',
-  donorEmail: 'ana@exemplo.com',
-  message: 'Boa sorte!',
-  paymentMethod: 'Pix',
-  showOnMural: true,
+const base: MoneyDonation = {
+  amount: 100, donorName: ' Ana ', donorEmail: '', message: 'Força!',
+  paymentMethod: 'Pix', showOnMural: true, recurring: true,
 };
 
-function setup() {
-  const mural = new InMemoryMuralRepository(INITIAL_BRICKS);
-  const useCase = new RegisterMoneyDonation(
-    new InMemoryMoneyDonationRepository(),
-    mural,
-    new RotatingBrickColorPicker(),
-    { next: () => 'fixed-id' },
-  );
-  return { mural, useCase };
+async function saved(input: MoneyDonation) {
+  let result: MoneyDonation | undefined;
+  await new RegisterMoneyDonation({ save: async (d) => { result = d; return null; } }).execute(input);
+  return result!;
 }
 
-describe('RegisterMoneyDonation', () => {
-  it('cria um tijolo no mural quando o doador quer aparecer', async () => {
-    const { mural, useCase } = setup();
-
-    const { brick } = await useCase.execute(baseDonation);
-
-    expect(brick).toMatchObject({ id: 'fixed-id', name: 'Ana', amount: 50 });
-    expect(await mural.findAll()).toHaveLength(INITIAL_BRICKS.length + 1);
+describe('regra do mural', () => {
+  it('exige recorrência e no mínimo R$ 100', () => {
+    expect(isMuralEligible(100, true)).toBe(true);
+    expect(isMuralEligible(99.99, true)).toBe(false);
+    expect(isMuralEligible(500, false)).toBe(false);
   });
 
-  it('rotaciona a cor conforme a quantidade de tijolos existentes', async () => {
-    const { useCase } = setup();
-
-    const { brick } = await useCase.execute(baseDonation);
-
-    // 6 tijolos existentes -> posição 6 -> 6 % 3 = 0 -> 'navy'
-    expect(brick?.color).toBe('navy');
+  it('retira do mural a doação que não se qualifica', async () => {
+    expect((await saved(base)).showOnMural).toBe(true);
+    expect((await saved({ ...base, amount: 50 })).showOnMural).toBe(false);
+    expect((await saved({ ...base, recurring: false })).showOnMural).toBe(false);
   });
 
-  it('não altera o mural quando o doador prefere não aparecer', async () => {
-    const { mural, useCase } = setup();
-
-    const { brick } = await useCase.execute({ ...baseDonation, showOnMural: false });
-
-    expect(brick).toBeNull();
-    expect(await mural.findAll()).toHaveLength(INITIAL_BRICKS.length);
-  });
-
-  it('aplica nome e mensagem padrão quando vazios', async () => {
-    const { useCase } = setup();
-
-    const { brick } = await useCase.execute({ ...baseDonation, donorName: ' ', message: '' });
-
-    expect(brick?.name).toBe(DEFAULT_DONOR_NAME);
-    expect(brick?.message).toBe(DEFAULT_DONATION_MESSAGE);
+  it('exige descrição', async () => {
+    await expect(saved({ ...base, message: '  ' })).rejects.toThrow('obrigatória');
   });
 });

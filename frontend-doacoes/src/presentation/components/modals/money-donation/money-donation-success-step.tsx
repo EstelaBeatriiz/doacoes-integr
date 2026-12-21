@@ -8,7 +8,7 @@ export function MoneyDonationSuccessStep({ onClose }: MoneyDonationSuccessStepPr
       <div className="success-circle-lg">✓</div>
       <h2>Solicitação enviada!</h2>
       <p>
-        Recebemos os dados da sua doação. Sua solidariedade faz a diferença!
+        Nossa equipe vai conferir o pagamento. Sua solidariedade faz a diferença!
       </p>
       <button className="btn-modal-full-green" onClick={onClose}>
         Voltar ao início

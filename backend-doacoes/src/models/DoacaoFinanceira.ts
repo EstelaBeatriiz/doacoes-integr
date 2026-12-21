@@ -5,6 +5,7 @@ export interface DoacaoFinanceira {
   formaPagamento: string;
   status: string;
   descricao?: string;
+  recorrente?: boolean;
   codigoPix?: string;
   qrCode?: string;
   pixExpiraEm?: Date;

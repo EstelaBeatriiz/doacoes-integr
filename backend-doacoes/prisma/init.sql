@@ -22,6 +22,7 @@ CREATE TABLE "doacoes_financeiras" (
     "forma_pagamento" TEXT NOT NULL,
     "status" TEXT NOT NULL,
     "descricao" TEXT,
+    "recorrente" BOOLEAN NOT NULL DEFAULT false,
     "codigo_pix" TEXT,
     "qr_code" TEXT,
     "pix_expira_em" TIMESTAMP(3),
@@ -40,6 +41,9 @@ CREATE TABLE "doacoes_itens" (
     "quantidade" INTEGER NOT NULL,
     "precisa_transporte" BOOLEAN NOT NULL DEFAULT false,
     "endereco" TEXT,
+    "responsavel_entrega" TEXT,
+    "data_disponibilidade" TEXT,
+    "horario_disponibilidade" TEXT,
     "status" TEXT NOT NULL,
     "data_recebimento" TIMESTAMP(3),
     "criado_em" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -95,3 +99,15 @@ ALTER TABLE "mural_doadores" ADD CONSTRAINT "mural_doadores_doacao_financeira_id
 -- AddForeignKey
 ALTER TABLE "mural_doadores" ADD CONSTRAINT "mural_doadores_doacao_item_id_fkey" FOREIGN KEY ("doacao_item_id") REFERENCES "doacoes_itens"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
+
+CREATE TABLE "administradores" (
+    "id" SERIAL NOT NULL,
+    "nome" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "senha_hash" TEXT NOT NULL,
+    "ativo" BOOLEAN NOT NULL DEFAULT true,
+    "criado_em" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "atualizado_em" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "administradores_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "administradores_email_key" ON "administradores"("email");

@@ -7,4 +7,10 @@ export interface MoneyDonation {
   message: string;
   paymentMethod: PaymentMethod;
   showOnMural: boolean;
+  recurring: boolean;
+}
+
+export interface PixCharge {
+  copiaECola: string;
+  qrCode: string;
 }

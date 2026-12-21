@@ -1,43 +1,48 @@
-import type { PaymentMethod } from '@/domain/entities/money-donation';
+import { useState } from 'react';
+import type { PixCharge } from '@/domain/entities/money-donation';
 
 interface MoneyPaymentStepProps {
-  paymentMethod: PaymentMethod;
   amount: number;
+  pix: PixCharge | null;
   isSubmitting: boolean;
   error?: string;
-  onPaid: () => void;
+  onGenerate: () => void;
+  onFinish: () => void;
 }
 
-export function MoneyPaymentStep({
-  paymentMethod,
-  amount,
-  isSubmitting,
-  error,
-  onPaid,
-}: MoneyPaymentStepProps) {
+export function MoneyPaymentStep({ amount, pix, isSubmitting, error, onGenerate, onFinish }: MoneyPaymentStepProps) {
+  const [copied, setCopied] = useState(false);
+
   return (
     <div className="payment-step">
-      <span className="eyebrow-green">{paymentMethod.toUpperCase()} SELECIONADO</span>
-
+      <span className="eyebrow-green">PAGAMENTO VIA PIX</span>
       <div className="payment-value">R$ {amount}</div>
-      <p className="modal-subtitle">Sua contribuição faz a diferença!</p>
 
-      <div className="pix-copy-box">
-        <strong>Pagamento não configurado</strong>
-        <span>O sistema registra sua solicitação, mas ainda não processa pagamentos.</span>
-      </div>
-      <p className="modal-subtitle">
-        Ao continuar, sua doação será salva como pendente. Nenhum pagamento será realizado nesta etapa.
-      </p>
+      {pix ? (
+        <>
+          <p className="modal-subtitle">Leia o QR Code no app do seu banco ou copie o código.</p>
+          <img src={pix.qrCode} alt="QR Code Pix" width={240} height={240} style={{ display: 'block', margin: '0 auto' }} />
+          <div className="pix-copy-box">
+            <span style={{ wordBreak: 'break-all' }}>{pix.copiaECola}</span>
+          </div>
+          <button
+            type="button"
+            className="btn-modal-full-green"
+            onClick={() => void navigator.clipboard.writeText(pix.copiaECola).then(() => setCopied(true))}
+          >
+            {copied ? 'Código copiado!' : 'Copiar código Pix'}
+          </button>
+          <button type="button" className="btn-modal-full-green" onClick={onFinish}>
+            Já fiz o Pix
+          </button>
+        </>
+      ) : (
+        <button type="button" className="btn-modal-full-green" onClick={onGenerate} disabled={isSubmitting || Boolean(error)}>
+          {isSubmitting ? 'Gerando...' : 'Gerar QR Code Pix'}
+        </button>
+      )}
 
       {error && <p role="alert" className="form-error">{error}</p>}
-      <button
-        className="btn-modal-full-green"
-        onClick={onPaid}
-        disabled={isSubmitting}
-      >
-        Registrar solicitação
-      </button>
     </div>
   );
 }

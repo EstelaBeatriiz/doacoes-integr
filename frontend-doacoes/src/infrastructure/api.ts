@@ -43,47 +43,22 @@ export const adminApi = {
 };
 
 export const doacoesApi = {
-  // Doadores
-  listarDoadores: (busca?: string) =>
-    request<Array<{ id: number; nome: string; email?: string }>>(
-      `/doadores${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`
-    ),
-
-  criarDoador: (dados: {
+  criarDoacaoFinanceira: (dados: {
     nome: string;
     email?: string;
-    telefone?: string;
-    coreUsuarioId?: string;
-  }) =>
-    request<{ id: number; nome: string }>('/doadores', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    }),
-
-  // Doações Financeiras
-  listarDoacoesFinanceiras: (busca?: string) =>
-    request<Array<{ id: number; valor: number | string; descricao?: string }>>(
-      `/doacoes-financeiras${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`
-    ),
-
-  criarDoacaoFinanceira: (dados: {
-    doadorId: number;
     valor: number;
-    formaPagamento: string;
-    status: string;
-    descricao?: string;
+    descricao: string;
+    recorrente: boolean;
+    mostrarNoMural: boolean;
   }) =>
-    request<{ id: number }>('/doacoes-financeiras', {
+    request<{ id: number; pix: { copiaECola: string; qrCode: string } | null }>('/publico/doacoes-financeiras', {
       method: 'POST',
       body: JSON.stringify(dados),
     }),
-
-  // Doações de Itens
-  listarDoacoesItens: (busca?: string) =>
-    request(`/doacoes-itens${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`),
 
   criarDoacaoItem: (dados: {
-    doadorId: number;
+    nome: string;
+    telefone: string;
     descricao: string;
     quantidade: number;
     precisaTransporte: boolean;
@@ -91,42 +66,12 @@ export const doacoesApi = {
     responsavelEntrega: string;
     dataDisponibilidade: string;
     horarioDisponibilidade: string;
-    status: string;
   }) =>
-    request<{ id: number }>('/doacoes-itens', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    }),
+    request<{ id: number }>('/publico/doacoes-itens', { method: 'POST', body: JSON.stringify(dados) }),
 
-  // Voluntários
-  criarVoluntario: (dados: {
-    nome: string;
-    email: string;
-    telefone?: string;
-    interesse?: string;
-  }) =>
-    request('/voluntarios', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    }),
+  criarVoluntario: (dados: { nome: string; email: string; telefone?: string; interesse?: string }) =>
+    request('/voluntarios', { method: 'POST', body: JSON.stringify(dados) }),
 
-  // Mural de Doadores
-  listarMural: (visivel?: boolean) =>
-    request<Array<{
-      id: number;
-      doadorId: number;
-      doacaoFinanceiraId?: number;
-      visivel: boolean;
-    }>>(`/mural${visivel !== undefined ? `?visivel=${visivel}` : ''}`),
-
-  publicarNoMural: (dados: {
-    doadorId: number;
-    doacaoFinanceiraId?: number;
-    doacaoItemId?: number;
-    visivel: boolean;
-  }) =>
-    request<{ id: number }>('/mural', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    }),
+  listarMural: () =>
+    request<Array<{ id: number; nome: string; mensagem: string; valor: number }>>('/publico/mural', { cache: 'no-store' }),
 };

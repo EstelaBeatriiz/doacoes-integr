@@ -1,5 +1,5 @@
-import type { MoneyDonation } from '@/domain/entities/money-donation';
+import type { MoneyDonation, PixCharge } from '@/domain/entities/money-donation';
 
 export interface MoneyDonationRepository {
-  save(donation: MoneyDonation): Promise<void>;
+  save(donation: MoneyDonation): Promise<PixCharge | null>;
 }

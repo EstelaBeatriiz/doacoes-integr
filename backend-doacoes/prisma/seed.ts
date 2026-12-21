@@ -48,6 +48,7 @@ async function main() {
       valor: 150.0,
       formaPagamento: 'PIX',
       status: 'PAGO',
+      recorrente: true,
       descricao: 'Apoio mensal para cestas básicas',
       codigoPix: '00020126580014BR.GOV.BCB.PIX0136exemplo-chave-pix520400005303986',
       qrCode: 'data:image/png;base64,exemplo_qr_code',

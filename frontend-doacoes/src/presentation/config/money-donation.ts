@@ -4,7 +4,7 @@ export const DEFAULT_DONATION_AMOUNT = 30;
 
 export const PRESET_AMOUNTS: readonly number[] = [30, 50, 100, 150, 250, 500];
 
-export const PAYMENT_METHODS: readonly PaymentMethod[] = ['Pix', 'Cartão', 'Boleto'];
+export const PAYMENT_METHODS: readonly PaymentMethod[] = ['Pix'];
 
 export interface DonationTier {
   amount: number;

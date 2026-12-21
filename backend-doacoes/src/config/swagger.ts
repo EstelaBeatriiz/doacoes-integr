@@ -1,7 +1,7 @@
-import { OpenAPIV3 } from 'openapi-types';
+import { OpenAPIV3_1 } from 'openapi-types';
 
-export const swaggerDocument: OpenAPIV3.Document = {
-  openapi: '3.0.0',
+export const swaggerDocument: OpenAPIV3_1.Document = {
+  openapi: '3.1.0',
   info: {
     title: 'PSI Doações • API REST',
     version: '1.0.0',
@@ -14,10 +14,12 @@ export const swaggerDocument: OpenAPIV3.Document = {
   },
   servers: [
     {
-      url: 'http://localhost:3000',
-      description: 'Servidor Local de Desenvolvimento',
+      url: '/',
+      description: 'Servidor atual',
     },
   ],
+  // Padrão: todas as rotas exigem JWT; as públicas declaram security: []
+  security: [{ BearerAuth: [] }],
   components: {
     securitySchemes: {
       BearerAuth: {
@@ -33,10 +35,10 @@ export const swaggerDocument: OpenAPIV3.Document = {
         type: 'object',
         properties: {
           id: { type: 'integer', example: 1 },
-          coreUsuarioId: { type: 'string', nullable: true, example: 'core-user-001' },
+          coreUsuarioId: { type: 'string', example: 'core-user-001' },
           nome: { type: 'string', example: 'João da Silva' },
-          email: { type: 'string', nullable: true, example: 'joao.silva@email.com' },
-          telefone: { type: 'string', nullable: true, example: '(83) 98182-9881' },
+          email: { type: 'string', example: 'joao.silva@email.com' },
+          telefone: { type: 'string', example: '(83) 98182-9881' },
           criadoEm: { type: 'string', format: 'date-time' },
           atualizadoEm: { type: 'string', format: 'date-time' },
         },
@@ -68,15 +70,14 @@ export const swaggerDocument: OpenAPIV3.Document = {
           valor: { type: 'number', format: 'decimal', example: 150.0 },
           formaPagamento: { type: 'string', example: 'PIX' },
           status: { type: 'string', example: 'PAGO' },
-          descricao: { type: 'string', nullable: true, example: 'Apoio mensal para cestas básicas' },
+          descricao: { type: 'string', example: 'Apoio mensal para cestas básicas' },
           codigoPix: {
             type: 'string',
-            nullable: true,
             example: '00020126580014BR.GOV.BCB.PIX0136exemplo-chave-pix',
           },
-          qrCode: { type: 'string', nullable: true, example: 'data:image/png;base64,...' },
-          pixExpiraEm: { type: 'string', format: 'date-time', nullable: true },
-          dataPagamento: { type: 'string', format: 'date-time', nullable: true },
+          qrCode: { type: 'string', example: 'data:image/png;base64,...' },
+          pixExpiraEm: { type: 'string', format: 'date-time' },
+          dataPagamento: { type: 'string', format: 'date-time' },
           criadoEm: { type: 'string', format: 'date-time' },
           atualizadoEm: { type: 'string', format: 'date-time' },
         },
@@ -116,11 +117,10 @@ export const swaggerDocument: OpenAPIV3.Document = {
           precisaTransporte: { type: 'boolean', example: true },
           endereco: {
             type: 'string',
-            nullable: true,
             example: 'Rua das Trincheiras, 350 - Centro, João Pessoa/PB',
           },
           status: { type: 'string', example: 'PENDENTE' },
-          dataRecebimento: { type: 'string', format: 'date-time', nullable: true },
+          dataRecebimento: { type: 'string', format: 'date-time' },
           criadoEm: { type: 'string', format: 'date-time' },
           atualizadoEm: { type: 'string', format: 'date-time' },
         },
@@ -154,8 +154,8 @@ export const swaggerDocument: OpenAPIV3.Document = {
         properties: {
           id: { type: 'integer', example: 1 },
           doadorId: { type: 'integer', example: 1 },
-          doacaoFinanceiraId: { type: 'integer', nullable: true, example: 1 },
-          doacaoItemId: { type: 'integer', nullable: true, example: null },
+          doacaoFinanceiraId: { type: 'integer', example: 1 },
+          doacaoItemId: { type: 'integer', example: null },
           dataDoacao: { type: 'string', format: 'date-time' },
           visivel: { type: 'boolean', example: true },
           criadoEm: { type: 'string', format: 'date-time' },
@@ -166,8 +166,8 @@ export const swaggerDocument: OpenAPIV3.Document = {
         required: ['doadorId'],
         properties: {
           doadorId: { type: 'integer', example: 1 },
-          doacaoFinanceiraId: { type: 'integer', nullable: true, example: 1 },
-          doacaoItemId: { type: 'integer', nullable: true, example: null },
+          doacaoFinanceiraId: { type: 'integer', example: 1 },
+          doacaoItemId: { type: 'integer', example: null },
           dataDoacao: { type: 'string', format: 'date-time' },
           visivel: { type: 'boolean', default: true, example: true },
         },
@@ -175,8 +175,8 @@ export const swaggerDocument: OpenAPIV3.Document = {
       AtualizarMuralDoadorDTO: {
         type: 'object',
         properties: {
-          doacaoFinanceiraId: { type: 'integer', nullable: true },
-          doacaoItemId: { type: 'integer', nullable: true },
+          doacaoFinanceiraId: { type: 'integer' },
+          doacaoItemId: { type: 'integer' },
           dataDoacao: { type: 'string', format: 'date-time' },
           visivel: { type: 'boolean', example: false },
         },
@@ -184,8 +184,37 @@ export const swaggerDocument: OpenAPIV3.Document = {
     },
   },
   paths: {
+    '/api/publico/doacoes-financeiras': {
+      post: {
+        tags: ['Público'], security: [],
+        summary: 'Registrar doação e gerar Pix (mural: recorrente e a partir de R$ 100, após confirmação)',
+        requestBody: { required: true, content: { 'application/json': { schema: {
+          type: 'object', required: ['valor', 'descricao'],
+          properties: { valor: { type: 'number', example: 100 }, descricao: { type: 'string', example: 'Força!' }, nome: { type: 'string' }, email: { type: 'string' }, recorrente: { type: 'boolean' }, mostrarNoMural: { type: 'boolean' } },
+        } } } },
+        responses: { '201': { description: 'id, elegivelMural e pix (copiaECola, qrCode) ou null sem PIX_CHAVE' }, '400': { description: 'Valor ou descrição inválidos' } },
+      },
+    },
+    '/api/publico/doacoes-itens': {
+      post: {
+        tags: ['Público'], security: [], summary: 'Registrar intenção de doação de itens',
+        requestBody: { required: true, content: { 'application/json': { schema: {
+          type: 'object', required: ['descricao', 'quantidade', 'responsavelEntrega', 'telefone', 'dataDisponibilidade', 'horarioDisponibilidade'],
+          properties: { nome: { type: 'string' }, descricao: { type: 'string' }, quantidade: { type: 'integer' }, responsavelEntrega: { type: 'string' }, telefone: { type: 'string' }, dataDisponibilidade: { type: 'string', format: 'date' }, horarioDisponibilidade: { type: 'string' }, precisaTransporte: { type: 'boolean' }, endereco: { type: 'string' } },
+        } } } },
+        responses: { '201': { description: 'Registrada' }, '400': { description: 'Campos obrigatórios ausentes' } },
+      },
+    },
+    '/api/publico/mural': {
+      get: { tags: ['Público'], security: [], summary: 'Mural público', responses: { '200': { description: 'Lista de { id, nome, mensagem, valor }' } } },
+    },
+    '/api/voluntarios': {
+      get: { tags: ['Voluntários'], summary: 'Listar voluntários (gestor)', responses: { '200': { description: 'Lista' }, '401': { description: 'Não autenticado' } } },
+      post: { tags: ['Voluntários'], security: [], summary: 'Cadastrar voluntário', responses: { '201': { description: 'Criado' }, '400': { description: 'Nome e e-mail obrigatórios' } } },
+    },
     '/api/health': {
       get: {
+        security: [],
         tags: ['Status'],
         summary: 'Healthcheck da API',
         responses: {
@@ -556,6 +585,7 @@ export const swaggerDocument: OpenAPIV3.Document = {
         // ==================== AUTENTICAÇÃO ADMINISTRATIVA ====================
     '/api/admin/login': {
       post: {
+        security: [],
         tags: ['Administração'],
         summary: 'Realizar login do administrador',
         requestBody: {
